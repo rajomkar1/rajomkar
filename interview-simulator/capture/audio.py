@@ -105,5 +105,12 @@ def start_audio(log, out_dir):
         AudioStream(p, p.get_default_input_device_info(), "candidate", log, out_dir, gain=MIC_GAIN),
     ]
     for s in streams:
+        name = s.dev["name"].lower()
+        print(f"  {s.speaker:<11} <- {s.dev['name']}")
+        if "hands-free" in name or "headset" in name:
+            print(f"  WARNING: {s.speaker} is using a Bluetooth Hands-Free device. "
+                  "Quality will be poor. Pick 'Headphones' for output and the laptop "
+                  "'Microphone Array' for input in Windows Sound settings.")
+            log.log("audio_warning", speaker=s.speaker, device=s.dev["name"], issue="hands_free")
         s.start()
     return p, streams
